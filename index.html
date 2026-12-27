@@ -104,6 +104,27 @@
     <button class="btn-top" id="backTop" aria-label="回到开头">↑ 再看一遍信</button>
   </section>
 
+  <!-- ===================== 场景三：3D 交互圣诞树 + 愿望卡 ===================== -->
+  <section class="scene scene--tree3d" id="scene-tree3d">
+    <div class="tree3d-head">
+      <p class="tree-eyebrow">Make a Wish</p>
+      <h2 class="tree3d-title">给你的 3D 圣诞树</h2>
+      <p class="tree3d-tip">✦ 按住拖动可旋转 · 点击挂着的愿望卡 ✦</p>
+    </div>
+
+    <div class="tree3d" id="tree3d" aria-label="可拖动旋转的 3D 圣诞树"></div>
+
+    <!-- 愿望弹窗 -->
+    <div class="wish-modal" id="wishModal" aria-hidden="true" role="dialog" aria-modal="true">
+      <div class="wish-modal__card">
+        <p class="wish-modal__no" id="wishNo">Wish</p>
+        <div class="wish-modal__text" id="wishText"></div>
+        <button class="btn-continue wish-modal__close" id="wishClose">收下这份心意</button>
+      </div>
+    </div>
+  </section>
+
   <script src="js/main.js"></script>
+  <script type="module" src="js/tree3d.js"></script>
 </body>
 </html>
