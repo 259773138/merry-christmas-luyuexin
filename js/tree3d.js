@@ -4,7 +4,7 @@
    - 不操作时缓慢自动旋转
    - 点击挂在树上的愿望卡：弹出完整祝福
    ========================================================= */
-import * as THREE from './vendor/three.module.min.js';
+import * as THREE from './vendor/three.module.min.js?v=3';
 
 const container = document.getElementById('tree3d');
 const modal = document.getElementById('wishModal');
