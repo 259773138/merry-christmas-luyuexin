@@ -680,3 +680,132 @@ body {
   margin-top: 4px;
   pointer-events: auto;
 }
+
+/* =========================================================
+   v4 · 全屏分页布局（方案 B）
+   ========================================================= */
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+.page {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+}
+
+/* 信纸页：沿用暖色渐变，信纸改为普通布局居中显示 */
+.scene--letter {
+  background:
+    radial-gradient(120% 90% at 50% 18%, var(--cream) 0%, var(--peach) 42%, var(--caramel) 100%);
+}
+
+.scene--letter .letter-card {
+  position: relative;
+  inset: auto;
+  z-index: 2;
+}
+
+.letter__xmas {
+  margin: 18px 0 6px;
+  font-family: var(--script);
+  font-size: clamp(34px, 9vw, 44px);
+  line-height: 1.2;
+  color: var(--gold-deep);
+  text-align: center;
+}
+
+.letter__from {
+  text-align: right;
+}
+
+/* 3D 页面：标题 + 树，适配一屏 */
+.scene--tree3d {
+  justify-content: flex-start;
+  padding: 56px 0 16px;
+}
+
+.tree3d {
+  width: min(92vw, 560px);
+  height: clamp(300px, calc(100dvh - 210px), 640px);
+  margin-top: 0;
+}
+
+/* 翻页圆点 */
+.pager {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  z-index: 60;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(40, 22, 12, 0.22);
+  backdrop-filter: blur(6px);
+}
+
+.pager__dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  height: 26px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.pager__dot::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(201, 147, 63, 0.45);
+  box-shadow: 0 0 0 1px rgba(255, 240, 214, 0.5);
+  transition: transform 0.4s var(--ease), background 0.4s ease;
+}
+
+.pager__dot span {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: #fbe7c6;
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.4s ease, transform 0.4s var(--ease);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.pager__dot.is-active::before {
+  background: linear-gradient(135deg, #f5d58a, #c9933f);
+  transform: scale(1.35);
+}
+
+.pager__dot.is-active span,
+.pager__dot:hover span {
+  opacity: 1;
+  transform: none;
+}
+
+/* 音乐按钮不与圆点重叠 */
+.music-toggle {
+  top: 14px;
+  right: 14px;
+}
