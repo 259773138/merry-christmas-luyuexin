@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>圣诞快乐 · 致吕月欣</title>
+  <meta name="description" content="一封写给吕月欣的暖心圣诞祝福" />
+
+  <!-- 字体：渐进增强（加载失败会自动回退到系统字体，保证流畅） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=Great+Vibes&family=Noto+Serif+SC:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ===================== 场景一：桌面信封 ===================== -->
+  <section class="scene scene--desk" id="scene-desk">
+    <div class="desk-glow" aria-hidden="true"></div>
+    <div class="desk-surface" aria-hidden="true"></div>
+
+    <div class="envelope-stage">
+      <div
+        class="envelope"
+        id="envelope"
+        role="button"
+        tabindex="0"
+        aria-label="点击打开信封"
+      >
+        <div class="envelope__body" aria-hidden="true"></div>
+        <div class="envelope__pocket" aria-hidden="true"></div>
+        <div class="envelope__flap" id="flap" aria-hidden="true"></div>
+        <div class="envelope__seal" id="seal" aria-hidden="true">❤</div>
+      </div>
+
+      <p class="envelope-hint" id="envelopeHint">轻触信封，开启祝福 ✦</p>
+    </div>
+
+    <!-- 信纸卡片（点击信封后浮现） -->
+    <div class="letter-card" id="letterCard" aria-hidden="true">
+      <div class="letter-card__inner">
+        <p class="letter__to">To: 吕月欣</p>
+        <div class="letter__body">
+          <p>见字如面。</p>
+          <p>这个圣诞，想把最温暖的一束光，留给你。</p>
+          <p>
+            谢谢你出现在我的生活里，像一盏不灭的小灯，
+            在那些寻常、甚至有些疲惫的日子里，
+            悄悄照亮了我也不太说得清的很多时刻。
+          </p>
+          <p>
+            愿新的一年，你被温柔以待，被好运偏爱；
+            所有的期待都慢慢成真，所有的辛苦都有人接住。
+          </p>
+          <p>圣诞快乐，我最好的朋友。</p>
+        </div>
+        <p class="letter__from">—— 永远站在你这边的我</p>
+      </div>
+      <button class="btn-continue" id="toTree">继续，看看礼物 ↓</button>
+    </div>
+  </section>
+
+  <!-- ===================== 场景二：奶蛙圣诞树 ===================== -->
+  <section class="scene scene--tree" id="scene-tree">
+    <div class="bokeh" id="bokeh" aria-hidden="true"></div>
+    <div class="snow" id="snow" aria-hidden="true"></div>
+
+    <div class="tree-content">
+      <p class="tree-eyebrow">A Merry Little Christmas</p>
+      <h1 class="tree-title">Merry Christmas</h1>
+      <p class="tree-to">致 最亲爱的 · 吕月欣</p>
+
+      <div class="tree-frame">
+        <img
+          src="assets/tree.png"
+          alt="奶蛙版圣诞树"
+          class="tree-img"
+          id="treeImg"
+        />
+        <div class="tree-frame__glow" aria-hidden="true"></div>
+      </div>
+
+      <p class="tree-wish">
+        愿这个冬天，有暖灯、有笑声、有你珍惜的人。<br />
+        新岁平安，万事胜意。
+      </p>
+      <p class="tree-sign">—— 你的朋友 敬上</p>
+    </div>
+
+    <button class="btn-top" id="backTop" aria-label="回到开头">↑ 再看一遍信</button>
+  </section>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
