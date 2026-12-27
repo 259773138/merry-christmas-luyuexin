@@ -1,23 +1,123 @@
 /* =========================================================
-   圣诞网站交互脚本（v4 · 全屏分页）
-   1. 信封打开 → 自动翻到信纸页
-   2. 翻页圆点导航 + 当前页高亮
-   3. 奶蛙圣诞树图片进入视口时淡入
+   圣诞网站交互脚本（v6 · 全屏分页 + 上下滑动翻页）
+   1. 翻页：上下滑动（慢速也可以）、滚轮、键盘、底部圆点
+   2. 信封打开 → 自动翻到信纸页
+   3. 奶蛙圣诞树图片淡入
    4. 飘雪 / 暖色光斑
-   5. 背景音乐：默认自动开启（浏览器拦截时，首次点击/滑动即开始）
+   5. 背景音乐：默认自动开启（浏览器拦截时，首次操作即开始）
    ========================================================= */
 
 (function () {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const scrollOpts = (el) => el.scrollIntoView({
-    behavior: reduceMotion ? 'auto' : 'smooth',
-    block: 'start',
+
+  /* ---------- 1. 翻页引擎 ---------- */
+  const deck = document.getElementById('deck');
+  const order = ['page-envelope', 'page-letter', 'page-milkfrog', 'page-tree3d'];
+  const dots = Array.from(document.querySelectorAll('.pager__dot'));
+  const last = order.length - 1;
+  let index = 0;
+
+  // 页面变化时的回调（信纸页淡入等）
+  function onPageChange(i) {
+    if (i === 1) {
+      letterInView = true;
+      maybeShowLetter();
+    }
+  }
+
+  function goTo(i) {
+    i = Math.max(0, Math.min(last, i));
+    const changed = i !== index;
+    index = i;
+    deck.style.transform = 'translate3d(0, ' + (-index * window.innerHeight) + 'px, 0)';
+    dots.forEach((d) => d.classList.toggle('is-active', d.dataset.target === order[index]));
+    if (changed) onPageChange(index);
+  }
+  window.deckGoTo = goTo;
+
+  dots.forEach((dot) => {
+    dot.addEventListener('click', () => goTo(order.indexOf(dot.dataset.target)));
   });
 
-  /* ---------- 1. 信封 ---------- */
+  // 视口尺寸变化时保持当前页对齐
+  window.addEventListener('resize', () => {
+    deck.style.transition = 'none';
+    goTo(index);
+    requestAnimationFrame(() => (deck.style.transition = ''));
+  });
+
+  // 滚轮：累计一定距离才翻页，避免一下子翻过多页
+  let wheelAcc = 0;
+  let wheelLock = false;
+  window.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    if (wheelLock) return;
+    wheelAcc += e.deltaY;
+    if (Math.abs(wheelAcc) > 40) {
+      goTo(index + (wheelAcc > 0 ? 1 : -1));
+      wheelAcc = 0;
+      wheelLock = true;
+      setTimeout(() => (wheelLock = false), 850);
+    }
+  }, { passive: false });
+
+  // 触摸：跟手拖动，松手时超过 50px 即翻页（慢速滑动同样有效）
+  let touchStartY = 0;
+  let touchDy = 0;
+  let touchMode = null; // 'page' | 'ignore' | null（方向确定前）
+  let touching = false;
+
+  window.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 1) return;
+    touchStartY = e.touches[0].clientY;
+    touchDy = 0;
+    touchMode = null;
+    touching = true;
+    deck.style.transition = 'none';
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!touching) return;
+    const dx = e.touches[0].clientX - touchStartX;
+    touchDy = e.touches[0].clientY - touchStartY;
+    if (touchMode === null && (Math.abs(touchDy) > 8 || Math.abs(dx) > 8)) {
+      touchMode = Math.abs(touchDy) > Math.abs(dx) ? 'page' : 'ignore';
+    }
+    if (touchMode !== 'page') return;
+    if (e.cancelable) e.preventDefault();
+    let d = touchDy;
+    if ((index === 0 && d > 0) || (index === last && d < 0)) d *= 0.3; // 边界阻尼
+    deck.style.transform = 'translate3d(0, ' + (-index * window.innerHeight + d) + 'px, 0)';
+  }, { passive: false });
+
+  let touchStartX = 0;
+  window.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+
+  window.addEventListener('touchend', () => {
+    if (!touching) return;
+    touching = false;
+    deck.style.transition = '';
+    if (touchMode !== 'page') {
+      goTo(index);
+      return;
+    }
+    if (touchDy < -50) goTo(index + 1);
+    else if (touchDy > 50) goTo(index - 1);
+    else goTo(index);
+  });
+
+  // 键盘翻页
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') goTo(index + 1);
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') goTo(index - 1);
+  });
+
+  /* ---------- 2. 信封 ---------- */
   const envelope = document.getElementById('envelope');
   const letterCard = document.getElementById('letterCard');
-  const letterPage = document.getElementById('page-letter');
   let opened = false;
 
   function openEnvelope() {
@@ -26,8 +126,7 @@
     envelope.classList.add('is-open');
     envelope.setAttribute('aria-label', '信已打开');
     kickAudio(); // 点击是用户手势，可以合法启动音频
-    // 信封打开动画结束后，自动翻到信纸页
-    setTimeout(() => scrollOpts(letterPage), 1800);
+    setTimeout(() => goTo(1), 1800); // 信封打开动画结束后翻到信纸页
     maybeShowLetter();
   }
 
@@ -39,46 +138,13 @@
     }
   });
 
-  // 信纸只在“已打开信封 + 翻到信纸页”之后淡入
+  // 信纸只在“已打开信封 + 在信纸页”时淡入
   let letterInView = false;
   function maybeShowLetter() {
     if (opened && letterInView) {
       letterCard.classList.add('is-visible');
       letterCard.setAttribute('aria-hidden', 'false');
     }
-  }
-
-  /* ---------- 2. 翻页圆点 ---------- */
-  const pages = ['page-envelope', 'page-letter', 'page-milkfrog', 'page-tree3d']
-    .map((id) => document.getElementById(id));
-  const dots = Array.from(document.querySelectorAll('.pager__dot'));
-
-  dots.forEach((dot) => {
-    dot.addEventListener('click', () => {
-      const target = document.getElementById(dot.dataset.target);
-      if (target) scrollOpts(target);
-    });
-  });
-
-  function setActiveDot(id) {
-    dots.forEach((d) => d.classList.toggle('is-active', d.dataset.target === id));
-  }
-
-  if ('IntersectionObserver' in window) {
-    const pageIO = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          setActiveDot(entry.target.id);
-          if (entry.target === letterPage) {
-            letterInView = true;
-            maybeShowLetter();
-          }
-        });
-      },
-      { threshold: 0.6 }
-    );
-    pages.forEach((p) => pageIO.observe(p));
   }
 
   /* ---------- 3. 奶蛙树淡入 ---------- */
@@ -199,7 +265,6 @@
       fb.connect(delay);
       delay.connect(wet);
       wet.connect(ctx.destination);
-      // 音频真正可以播放（running）时，刷新按钮状态
       ctx.onstatechange = refreshMusicUI;
     }
     return ctx;
@@ -288,7 +353,7 @@
     refreshMusicUI();
   }
 
-  // 尝试开始音乐：浏览器若拦截自动播放，会保持 suspended，等用户第一次操作再恢复
+  // 尝试开始音乐：浏览器拦截自动播放时保持 suspended，等用户第一次操作再恢复
   function kickAudio() {
     if (userMuted) return;
     const c = getCtx();
@@ -318,7 +383,7 @@
   musicBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (playing) {
-      userMuted = true;   // 用户主动静音，之后不再自动恢复
+      userMuted = true;
       stopMusic();
     } else {
       userMuted = false;
@@ -333,4 +398,6 @@
   ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((evt) => {
     window.addEventListener(evt, kickAudio, { passive: true });
   });
+
+  goTo(0);
 })();
