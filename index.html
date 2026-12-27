@@ -17,6 +17,12 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <!-- 背景音乐开关（圣诞音乐盒风格，点击信封自动播放，可随时静音） -->
+  <button class="music-toggle" id="musicToggle" aria-label="背景音乐开关" aria-pressed="false">
+    <span class="music-toggle__icon" id="musicIcon">🎵</span>
+    <span class="music-toggle__label" id="musicLabel">音乐</span>
+  </button>
+
   <!-- ===================== 场景一：桌面信封 ===================== -->
   <section class="scene scene--desk" id="scene-desk">
     <div class="desk-glow" aria-hidden="true"></div>
@@ -44,20 +50,25 @@
       <div class="letter-card__inner">
         <p class="letter__to">To: 吕月欣</p>
         <div class="letter__body">
-          <p>见字如面。</p>
-          <p>这个圣诞，想把最温暖的一束光，留给你。</p>
+          <p>My dearest friend,</p>
           <p>
-            谢谢你出现在我的生活里，像一盏不灭的小灯，
-            在那些寻常、甚至有些疲惫的日子里，
-            悄悄照亮了我也不太说得清的很多时刻。
+            I am so glad our paths crossed. Meeting you has been one of
+            those quiet little miracles I am quietly thankful for — and I
+            mean that with all my heart.
           </p>
           <p>
-            愿新的一年，你被温柔以待，被好运偏爱；
-            所有的期待都慢慢成真，所有的辛苦都有人接住。
+            On this special day, I prepared a gift for you. Not something
+            wrapped in paper, but something made of warmth, of time, and of
+            a thought that was meant for you, and only you.
           </p>
-          <p>圣诞快乐，我最好的朋友。</p>
+          <p>
+            So open it slowly. Let the lights twinkle and the snow fall,
+            and know that somewhere, I am wishing you the gentlest,
+            brightest Christmas there is.
+          </p>
+          <p>Merry Christmas, my forever friend.</p>
         </div>
-        <p class="letter__from">—— 永远站在你这边的我</p>
+        <p class="letter__from">— With all my love, your friend</p>
       </div>
       <button class="btn-continue" id="toTree">继续，看看礼物 ↓</button>
     </div>

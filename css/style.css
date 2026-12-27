@@ -465,6 +465,48 @@ body {
   transform: translateY(-2px);
 }
 
+/* 背景音乐开关 */
+.music-toggle {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(227, 183, 120, 0.92), rgba(201, 147, 63, 0.92));
+  border: 1px solid rgba(255, 240, 214, 0.5);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(201, 147, 63, 0.4);
+  backdrop-filter: blur(6px);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s ease;
+}
+
+.music-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(201, 147, 63, 0.5);
+}
+
+.music-toggle__icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.music-toggle.is-on .music-toggle__icon {
+  animation: musicPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes musicPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
 /* =========================================================
    飘雪 & 暖色光斑
    ========================================================= */
